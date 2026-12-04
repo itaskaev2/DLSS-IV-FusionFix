@@ -22,7 +22,9 @@
         external\ngx\LICENSE-NVIDIA-DLSS-SDK.txt   NVIDIA's LICENSE.txt
 
 .PARAMETER Ref
-    The git ref in NVIDIA/DLSS to fetch from. Defaults to main.
+    The git ref in NVIDIA/DLSS to fetch from. Defaults to a291cc7 (DLSS 310.7.0 SDK, 2026-06-23), the commit that was
+    main on 2026-09-03 when the hashes below were recorded. main has moved since (310.9.x), and its files no longer
+    match those hashes, so fetching from main fails.
 
 .PARAMETER AllowDifferentHash
     Keep files whose hash is not the recorded one. With -Check, pass the check anyway.
@@ -42,7 +44,7 @@
     .\tools\fetch-ngx.ps1 -FromLocal D:\src\DLSS
 #>
 param(
-    [string]$Ref = 'main',
+    [string]$Ref = 'a291cc7d2cc642a51566f3dfd5376f635cd1b284',
     [switch]$AllowDifferentHash,
     [switch]$Check,
     [string]$FromLocal = ''

@@ -144,6 +144,18 @@ $stale = Get-ChildItem "$shaderDir\*.hlsl" -ErrorAction SilentlyContinue | Where
     }
     $old
 }
+# A FRESH CLONE OR CHECKOUT (2026-12-04, fork): git writes files in its own order, so a .hlsl can come out a few
+# milliseconds newer than its header with nothing changed. Before stopping, ask fxc: when compile-shaders.ps1 -Verify
+# says every committed header is what its source compiles to, the headers are current and the build goes on. A real
+# edit without a recompile still fails -Verify, and still stops here.
+if ($stale) {
+    Write-Host "  shader sources look newer than their headers; verifying the headers with fxc..." -ForegroundColor Yellow
+    & (Join-Path $root 'tools\compile-shaders.ps1') -Verify | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  every committed shader header matches its source: only the file times differ, continuing" -ForegroundColor Green
+        $stale = $null
+    }
+}
 if ($stale) {
     Write-Host ""
     Write-Host "STOPPING: these shader sources are newer than their committed headers, so this build" -ForegroundColor Yellow
