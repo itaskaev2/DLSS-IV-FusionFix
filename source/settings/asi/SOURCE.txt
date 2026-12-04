@@ -1,0 +1,4 @@
+ASI Settings 1.0 reference files, copied unmodified from
+https://github.com/ThirteenAG/FusionFixUtils/tree/8e9051ce65093d1f48d4cb6d5ce57f5fdbff02db/asi_settings
+as their readme asks plugins to do ("Copy asi_settings.h, asi_settings.hpp and asi_settings_json.hpp").
+The repository names no licence; the files are by ThirteenAG (the FusionFix author).

@@ -29,3 +29,9 @@ BEGIN
         VALUE "Translation", 0x409, 1200
     END
 END
+
+// ASI Settings (fork, 2026-12-04): the description and its translations, read by menu hosts (FusionFix 5.1.3 and later) and
+// editors (FusionFixHub). See source/settings/ and https://github.com/ThirteenAG/FusionFixUtils/tree/master/asi_settings
+SETTINGS ASISETTINGS "settings/DLSS-IV.settings.json"
+en       ASISETTINGS_TEXT "settings/text/en.json"
+ru       ASISETTINGS_TEXT "settings/text/ru.json"

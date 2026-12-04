@@ -12,9 +12,12 @@ Changes in the fork, Copyright 2026 itaskaev2, under the same licence:
   - packaging as a FusionFix add-on (package.ps1, packaging/,
     tools/fetch-runtime.ps1) and a GitHub Actions build
     (.github/workflows/build.yml);
-  - README.md and the version number (1.1.1).
-The mod's code (source/, host/, shader/, ffx-own/) is unchanged apart from
-  the version number in source/version.h.
+  - README.md and the version number (1.1.1);
+  - 1.2.0: DLSS-IV's settings in FusionFix's menu through ASI Settings
+    (source/settings/, tools/settings/), the settings file in ASI Settings'
+    format, and the status line in the game's menus (source/status_badge.h).
+The mod's code (source/, host/, shader/, ffx-own/) is the original's, plus
+  the 1.2.0 additions above and the version number in source/version.h.
 Releases and bug reports for the fork: https://github.com/itaskaev2/DLSSIV
 
 DLSS-IV is licensed under the Apache License, Version 2.0 (LICENSE). It
@@ -104,3 +107,11 @@ Vendor runtime files in the release package (unmodified, signed by their vendors
 NVIDIA, DLSS, AMD, FidelityFX, FSR, Intel and XeSS are trademarks of their
 owners. This project is not affiliated with or endorsed by them, Rockstar
 Games, Take-Two Interactive or the FusionFix team.
+
+
+ASI Settings 1.0 (source/settings/asi/)
+  asi_settings.h, asi_settings.hpp and asi_settings_json.hpp, unmodified,
+  from https://github.com/ThirteenAG/FusionFixUtils (asi_settings/), by
+  ThirteenAG, the FusionFix author. Their readme asks plugins to copy these
+  three files; the repository names no licence. source/settings/asi/SOURCE.txt
+  has the commit.

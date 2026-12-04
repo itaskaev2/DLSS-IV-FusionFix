@@ -1111,6 +1111,8 @@ static void IvtLogCfgSource()
         LogRecord("    %s (next to the game exe)", ivtCfgGameDir);
 }
 
+extern "C" void DlssivSettingsCfgPath(char* out, unsigned cap);   // source/settings/settings_glue.cpp (fork)
+
 static void IvtReadCfg()
 {
     ivtCfgRead = true;
@@ -1121,7 +1123,14 @@ static void IvtReadCfg()
     IvtGameDir(game, MAX_PATH);
     FILE* f = nullptr;
     const char* found = nullptr;
-    if (own[0])
+        // The file ASI Settings has in effect (fork): beside the .asi, or its fallback when that folder can't be written.
+    {
+        char settingsPath[MAX_PATH] = {};
+        DlssivSettingsCfgPath(settingsPath, MAX_PATH);
+        if (settingsPath[0] && (f = _fsopen(settingsPath, "rb", _SH_DENYNO)) != nullptr)
+        { strcpy_s(path, MAX_PATH, settingsPath); found = "the ASI Settings file"; }
+    }
+    if (!f && own[0])
     {
         _snprintf_s(path, MAX_PATH, _TRUNCATE, "%sDLSS-IV.cfg", own);
                 // _fsopen with _SH_DENYNO, not fopen_s, which does not share: a cfg held open in an editor must still be read.

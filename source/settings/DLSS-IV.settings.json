@@ -1,0 +1,130 @@
+{
+  "format": "asi-settings",
+  "version": "1.0",
+  "plugin": {
+    "id": "DLSS-IV",
+    "name": "@plugin.name",
+    "priority": 50,
+    "games": [ { "name": "Grand Theft Auto IV", "exe": [ "GTAIV.exe", "EFLC.exe" ], "launcher": [ "PlayGTAIV.exe", "LaunchGTAIV.exe", "LaunchEFLC.exe" ] } ]
+  },
+  "pages": [
+    { "id": "dlss", "title": "@page.dlss", "section": "graphics", "join": true },
+    { "id": "hdr", "title": "@page.hdr", "section": "display" },
+    { "id": "advanced", "title": "@page.advanced", "section": "advanced" }
+  ],
+  "settings": [
+    {
+      "id": "UPSCALING.status", "type": "info",
+      "label": "@status", "page": "dlss"
+    },
+    {
+      "id": "UPSCALING.upscaler", "type": "choice", "default": -1,
+      "choices": [ { "value": -1, "label": "@upscaler.auto" }, { "value": 0, "label": "DLSS" }, { "value": 1, "label": "FSR" }, { "value": 2, "label": "XeSS" } ],
+      "label": "@upscaler", "description": "@upscaler.description",
+      "page": "dlss", "control": [ "cycler", "dropdown" ], "apply": "restart"
+    },
+    {
+      "id": "UPSCALING.quality", "type": "choice", "default": 1,
+      "choices": [ { "value": 0, "label": "@quality.dlaa" }, { "value": 1, "label": "@quality.quality" }, { "value": 2, "label": "@quality.balanced" }, { "value": 3, "label": "@quality.performance" }, { "value": 4, "label": "@quality.ultra" } ],
+      "label": "@quality", "description": "@quality.description",
+      "page": "dlss", "control": [ "cycler", "dropdown" ], "apply": "restart"
+    },
+    {
+      "id": "UPSCALING.preset", "type": "choice", "default": 11,
+      "choices": [ { "value": 11, "label": "@preset.k" }, { "value": 13, "label": "@preset.m" }, { "value": 12, "label": "@preset.l" }, { "value": 10, "label": "@preset.j" }, { "value": 0, "label": "@preset.driver" } ],
+      "label": "@preset", "description": "@preset.description",
+      "page": "dlss", "control": [ "cycler", "dropdown" ], "apply": "restart",
+      "visibleIf": { "setting": "UPSCALING.upscaler", "in": [ -1, 0 ] }
+    },
+    {
+      "id": "UPSCALING.sharpness", "type": "float", "default": 0.0,
+      "min": 0.0, "max": 1.0, "step": 0.05, "decimals": 2,
+      "special": [ { "value": 0.0, "label": "@off" } ],
+      "label": "@sharpness", "description": "@sharpness.description",
+      "page": "dlss", "control": [ "slider", "stepper" ], "apply": "live"
+    },
+    {
+      "id": "UPSCALING.fsr_version", "type": "choice", "default": 0,
+      "choices": [ { "value": 0, "label": "@fsr.auto" }, { "value": 4, "label": "FSR 4" }, { "value": 3, "label": "FSR 3.1" } ],
+      "label": "@fsr_version", "description": "@fsr_version.description",
+      "page": "dlss", "control": [ "cycler", "dropdown" ], "apply": "restart",
+      "visibleIf": { "setting": "UPSCALING.upscaler", "in": [ -1, 1 ] }
+    },
+    {
+      "id": "UPSCALING.custom", "type": "int", "default": 0,
+      "min": 34, "max": 99, "step": 1, "unit": "%",
+      "special": [ { "value": 0, "label": "@off" } ],
+      "label": "@custom", "description": "@custom.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "HDR.hdr", "type": "bool", "default": 0,
+      "label": "@hdr", "description": "@hdr.description",
+      "page": "hdr", "control": [ "switch", "cycler" ], "apply": "restart"
+    },
+    {
+      "id": "HDR.hdr_peak", "type": "int", "default": 0,
+      "min": 100, "max": 10000, "step": 50, "unit": "nits",
+      "special": [ { "value": 0, "label": "@windows" } ],
+      "label": "@hdr_peak", "description": "@hdr_peak.description",
+      "page": "hdr", "control": [ "stepper", "slider" ], "apply": "live",
+      "visibleIf": { "setting": "HDR.hdr", "equals": 1 }
+    },
+    {
+      "id": "HDR.hdr_paper_white", "type": "int", "default": 203,
+      "min": 50, "max": 1000, "step": 1, "unit": "nits",
+      "special": [ { "value": 0, "label": "@windows" } ],
+      "suggestions": [ { "value": 160 }, { "value": 203 }, { "value": 240 }, { "value": 300 } ],
+      "label": "@hdr_paper_white", "description": "@hdr_paper_white.description",
+      "page": "hdr", "control": [ "stepper", "slider" ], "apply": "live",
+      "visibleIf": { "setting": "HDR.hdr", "equals": 1 }
+    },
+    {
+      "id": "HDR.hdr_ui", "type": "int", "default": 0,
+      "min": 50, "max": 1000, "step": 1, "unit": "nits",
+      "special": [ { "value": 0, "label": "@hdr_ui.paper" } ],
+      "suggestions": [ { "value": 160 }, { "value": 203 }, { "value": 240 } ],
+      "label": "@hdr_ui", "description": "@hdr_ui.description",
+      "page": "hdr", "control": [ "stepper", "slider" ], "apply": "live",
+      "visibleIf": { "setting": "HDR.hdr", "equals": 1 }
+    },
+    {
+      "id": "HDR.hdr_rolloff", "type": "int", "default": 80,
+      "min": 0, "max": 95, "step": 5, "unit": "%",
+      "label": "@hdr_rolloff", "description": "@hdr_rolloff.description",
+      "page": "hdr", "visibility": "editor", "apply": "live"
+    },
+    {
+      "id": "PERFORMANCE.responsiveness", "type": "choice", "default": 4,
+      "choices": [ { "value": 4, "label": "@resp.auto" }, { "value": 3, "label": "@resp.all" }, { "value": 2, "label": "@resp.pacer" }, { "value": 1, "label": "@resp.queue" }, { "value": 0, "label": "@off" } ],
+      "label": "@responsiveness", "description": "@responsiveness.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "PERFORMANCE.threaded", "type": "bool", "default": 1,
+      "label": "@threaded", "description": "@threaded.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "PERFORMANCE.unpin", "type": "bool", "default": 1,
+      "label": "@unpin", "description": "@unpin.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "PERFORMANCE.cpu_place", "type": "bool", "default": 0,
+      "label": "@cpu_place", "description": "@cpu_place.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "PERFORMANCE.rename_sdr", "type": "choice", "default": 1,
+      "choices": [ { "value": 1, "label": "@on" }, { "value": 0, "label": "@off" }, { "value": 2, "label": "@rename.forced" } ],
+      "label": "@rename_sdr", "description": "@rename_sdr.description",
+      "page": "advanced", "visibility": "editor", "apply": "restart"
+    },
+    {
+      "id": "PERFORMANCE.cfg_live", "type": "bool", "default": 1,
+      "label": "@cfg_live", "description": "@cfg_live.description",
+      "page": "advanced", "visibility": "file", "apply": "live"
+    }
+  ]
+}

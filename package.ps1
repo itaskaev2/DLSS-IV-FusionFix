@@ -97,15 +97,23 @@ foreach ($k in $licences.Keys) {
     Copy-Item $p (Join-Path $lic $k)
 }
 
-# the cfg: the shipped file without section 4 (frame generation), which this build does not have
-$cfg = [IO.File]::ReadAllLines((Join-Path $root 'DLSS-IV.cfg'))
-$cut = -1
-for ($i = 0; $i -lt $cfg.Length; $i++) { if ($cfg[$i] -match '^#\s+4\.\s+FRAME GENERATION') { $cut = $i - 1; break } }
-if ($cut -lt 1) { throw 'DLSS-IV.cfg has no "4.  FRAME GENERATION" section header' }
-$out = $cfg[0..($cut - 1)]
-while ($out[-1].Trim() -eq '') { $out = $out[0..($out.Length - 2)] }
-[IO.File]::WriteAllLines((Join-Path $plug 'DLSS-IV.cfg'), [string[]]($out + ''))
-if (Select-String -Path (Join-Path $plug 'DLSS-IV.cfg') -Pattern '^fg' -Quiet) { throw 'a frame generation key is still in the packaged cfg' }
+# the cfg: written from the description built into the .asi by ASI Settings' reference writer (tools\settings\default-cfg.cpp),
+# so it is the same text FusionFix's menu and FusionFixHub write. Built here with the x64 tools of the same Visual Studio.
+$vsw = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+$vsRoot = $env:DLSSIV_VSROOT
+if (-not $vsRoot -and (Test-Path $vsw)) { $vsRoot = (& $vsw -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1) }
+$vcvars64 = Join-Path $vsRoot 'VC\Auxiliary\Build\vcvars64.bat'
+if (-not (Test-Path $vcvars64)) { throw "vcvars64.bat not found under '$vsRoot': the default cfg cannot be made" }
+$toolDir = New-Item -ItemType Directory -Force (Join-Path $root 'obj\tools')
+$tool = Join-Path $toolDir 'default-cfg.exe'
+$toolOut = & cmd.exe /c "`"$vcvars64`" >nul 2>&1 && cl /nologo /std:c++20 /EHsc /utf-8 /O2 `"$(Join-Path $root 'tools\settings\default-cfg.cpp')`" /Fo:`"$(Join-Path $toolDir 'default-cfg.obj')`" /Fe:`"$tool`"" 2>&1
+if ($LASTEXITCODE -ne 0) { $toolOut | ForEach-Object { Write-Host $_ }; throw 'tools\settings\default-cfg.cpp did not build' }
+& $tool $asi (Join-Path $plug 'DLSS-IV.cfg')
+if ($LASTEXITCODE -ne 0) { throw 'default-cfg could not write the cfg' }
+foreach ($k in 'upscaler', 'quality', 'preset', 'sharpness', 'hdr', 'threaded', 'cfg_live') {
+    if (-not (Select-String -Path (Join-Path $plug 'DLSS-IV.cfg') -Pattern "^$k = " -Quiet)) { throw "the packaged cfg has no $k" }
+}
+if (Select-String -Path (Join-Path $plug 'DLSS-IV.cfg') -Pattern '^fg' -Quiet) { throw 'a frame generation key is in the packaged cfg' }
 
 Copy-Item (Join-Path $root 'packaging\README-player.txt') (Join-Path $stage 'DLSS-IV-README.txt')
 Copy-Item (Join-Path $root 'packaging\uninstall.cmd') (Join-Path $host_ 'uninstall.cmd')

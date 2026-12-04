@@ -334,8 +334,13 @@ if ($Ship -and ($Release -or $Analyze -or $VerifyArm -or $Deploy)) { throw '-Shi
 if ($Ship) { Write-Host '  THE SHAPE 1.1 SHIPS: DLSSIV_DEV=0 DLSSIV_FG=1 (the armed release), then the helper as build-host.ps1 -Release -Fg' -ForegroundColor Yellow }
 $devDefine = if ($Ship) { '/DDLSSIV_DEV=0 /DDLSSIV_FG=1 ' } elseif ($Release) { '/DDLSSIV_DEV=0 ' } else { '' }
 if ($Release) { Write-Host '  RELEASE build: DLSSIV_DEV=0, the development fences are compiled out' }
+# ASI SETTINGS (fork, 2026-12-04): source\settings\settings_glue.cpp is the one C++20 file (asi_settings.hpp needs it); it is
+# compiled on its own and linked into the .asi, which stays C++17. The resource file carries its description and texts.
+$glueSrc = Join-Path $root 'source\settings\settings_glue.cpp'
+$glueObj = Join-Path $root 'source\settings\settings_glue.obj'
+$glueCmd = "`"$vcvars`" >nul 2>&1 && cl /nologo /c /MT /GS /EHsc /W3 /std:c++20 /utf-8 /O2 /DWIN32 /D_WINDOWS `"$glueSrc`" /Fo:`"$glueObj`""
 $cmd = "`"$vcvars`" >nul 2>&1 && rc /nologo /fo `"$res`" `"$rc`" && cl /nologo /LD /MT /GS /EHa /W3 /std:c++17 $optFlags " +
-       "$devDefine/DWIN32 /D_WINDOWS /DIVT_BUILD_ID=\`"\`"\`"$buildId\`"\`"\`" /I`"$vkInc`" `"$src`" `"$res`" /Fe:`"$out`" /Fo:`"$obj`" " +
+       "$devDefine/DWIN32 /D_WINDOWS /DIVT_BUILD_ID=\`"\`"\`"$buildId\`"\`"\`" /I`"$vkInc`" `"$src`" `"$glueObj`" `"$res`" /Fe:`"$out`" /Fo:`"$obj`" " +
        "/link /SUBSYSTEM:WINDOWS /MACHINE:X86 /Brepro /MAP:`"$map`" d3d9.lib user32.lib version.lib"
 
 # STATIC ANALYSIS, opt-in, and it exits instead of producing a binary.
@@ -406,6 +411,9 @@ if ($VerifyArm) {
 }
 
 Write-Host ("Building DLSS-IV.asi ({0}, x86)..." -f $(if ($Ship) { 'the armed release, 1.1''s shape' } elseif ($Release) { 'release' } else { 'development' })) -ForegroundColor Cyan
+$glueOut = & cmd.exe /c $glueCmd 2>&1
+$glueOut | ForEach-Object { Write-Host $_ }
+if ($LASTEXITCODE -ne 0) { throw "Build failed (source\settings\settings_glue.cpp)." }
 $output = & cmd.exe /c $cmd 2>&1
 $output | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw "Build failed." }

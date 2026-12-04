@@ -290,10 +290,11 @@ static __declspec(noinline) void NoticeStep(IDirect3DDevice9* dev)
     bb->Release();
 }
 // Every frame, at its very end (hkEndScene, before the HDR encode). With nothing waiting or showing: two loads and out.
+static void StatusFrame(IDirect3DDevice9* dev);   // status_badge.h: the status line in the game's menus (fork)
 static void NoticeFrame(IDirect3DDevice9* dev)
 {
     ntcDrew = false;
-    if (!ntcPending && ntcState == 0) return;
+    if (!ntcPending && ntcState == 0) { StatusFrame(dev); return; }
     NoticeStep(dev);
 }
 // For frame generation's hand-over: on a frame with no game interface a notice is handed on as scene and would flicker in

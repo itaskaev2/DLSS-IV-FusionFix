@@ -30,7 +30,7 @@ Get `DLSS-IV-<version>-FusionFix.zip` from [Releases](https://github.com/itaskae
 4. Play. `DLSS-IV.log` next to `GTAIV.exe` says what runs.
 
 DLSS and DLAA need an NVIDIA RTX card. Other cards get FSR (AMD) or XeSS (Intel) on their own. Settings live in
-`plugins\DLSS-IV.cfg`: `quality=0` is DLAA, and the default `quality=1` renders at 67 % and upscales. To remove the
+`plugins\DLSS-IV.cfg` (and in FusionFix's menu, see below): `quality=0` is DLAA, and the default `quality=1` renders at 67 % and upscales. To remove the
 mod, run `DLSSIV\uninstall.cmd` with the game closed. `DLSS-IV-README.txt` in the zip has the details in English and
 Russian.
 
@@ -38,6 +38,14 @@ This build has no frame generation: the original's frame generation library has 
 for byte, and only its author's toolchain produces it.
 
 Bug reports for this package: [issues](https://github.com/itaskaev2/DLSSIV/issues).
+
+## Settings in the game
+
+- **Status line.** While one of the game's menus is open (the front end, the pause menu, FusionFix's settings), a small box at the bottom left says that DLSS-IV is loaded and what runs, for example `DLSS-IV 1.2.0 · DLSS 310.9.16 · DLAA · model K` / `running`. It also says so when FusionFix's own anti-aliasing should be turned off.
+- **FusionFix's menu.** DLSS-IV describes its settings in the [ASI Settings](https://github.com/ThirteenAG/FusionFixUtils/tree/master/asi_settings) format: upscaler, mode, DLSS model, sharpness, FSR version, HDR. FusionFix builds that host other plugins' settings (5.1.3 and later) show them in the game's own menu, and FusionFixHub can edit them outside the game. `plugins\DLSS-IV.cfg` is written in the same format, so the menu, the editor and the mod all read and write one file.
+- **Live changes.** Sharpness and the HDR brightness settings apply while you play, from the menu or the file. Mode, model and upscaler apply after a restart.
+
+**Known issue:** the current FusionFix development builds (5.1.3, December 2026) crash together with DLSS-IV within half a minute. The original 1.1 does the same, so the crash is not caused by this release. Those builds hook the Direct3D device themselves for FusionFix's own TAA/DLAA. Until that is solved, play with **FusionFix 5.1.2**, the latest release, where everything above except the in-menu rows works.
 
 ## What is in the package
 

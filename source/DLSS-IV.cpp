@@ -10209,6 +10209,13 @@ static void HdrInstallEngineNameHook()
             " DXVK will identify to the driver as engine \"%s\" (NVIDIA presents windows as SDR for engine \"DXVK\")", hdrEngineName);
 }
 
+// ASI Settings (fork, 2026-12-04; source/settings/settings_glue.cpp, built as C++20): the description menu hosts such as
+// FusionFix's show, and the settings file both they and IvtReadCfg read. Loaded first in InitThread, so a missing or old
+// file is written out in full before the mod parses it.
+extern "C" int  DlssivSettingsLoad(HMODULE self);
+extern "C" void DlssivSettingsError(char* out, unsigned cap);
+static bool dlssivSettingsLoaded = false;
+
 static DWORD WINAPI InitThread(LPVOID)
 {
     initAt = GetTickCount();
@@ -10234,10 +10241,17 @@ static DWORD WINAPI InitThread(LPVOID)
     if (dlssivClearedEv) SetEvent(dlssivClearedEv);   // a second copy may now write its line
         // Order matters: the cfg carries the log level, which decides whether a log file is created, so the cfg is read first and
     // IvtReadCfg stays silent until IvtLogCfgSource can speak.
+    dlssivSettingsLoaded = DlssivSettingsLoad(selfModule) != 0;   // before the read: it writes the file when it is missing
     IvtReadCfg();   // early: quality decides sizes before the game makes a target
     IvtDetectWine(); // Wine or Windows, and the sync mode from it and the cfg
     LogInit(ivtCfg.log);
     IvtLogCfgSource();
+    {
+        char why[256] = {};
+        if (!dlssivSettingsLoaded) DlssivSettingsError(why, sizeof(why));
+        LogRecord(dlssivSettingsLoaded ? "  settings: ASI Settings description loaded; FusionFix's menu (5.1.3 and later) shows DLSS-IV's settings"
+                                       : "  settings: ASI Settings not loaded (%s); the cfg is read as before", why);
+    }
     if (ivtCfgMissing)
     {
                 // No DLSS-IV.cfg: nothing is hooked, spawned or run, and the note says so with both paths looked in (at log=0 there is
@@ -10266,7 +10280,8 @@ static DWORD WINAPI InitThread(LPVOID)
         // Read again at the game's device when FusionFix had not loaded: it may create its cfg when it loads.
     latLimiterReread = latOn && !GetModuleHandleA("GTAIV.EFLC.FusionFix.asi");
     HdrInstallEngineNameHook();   // before the census: it must precede DXVK's first instance
-    shpBuilt = (ivtCfg.sharpness > 0.0f);   // the hard gate, latched once and never moved
+    shpBuilt = (ivtCfg.sharpness > 0.0f) || dlssivSettingsLoaded;   // the hard gate, latched once and never moved; with a settings menu
+                                                                    // the pass is built from the start, so sharpness can go up from 0 live
     shpOn    = shpBuilt;                    // the run gate starts equal to it; only a live edit parts them
         // Start the helper now: its D3D12 and NGX setup (about a second) reads nothing of the mod's, so it need not wait behind the
     // viewport scan. The connect stays per frame in IvtEnsureHost.
@@ -10385,7 +10400,7 @@ static DWORD WINAPI InitThread(LPVOID)
     const int hitsA  = ScanFor(patA,  "xx????xx",   2);
     const int hitsB  = ScanFor(patB,  "xx????xxxx", 2);
     const int hitsCE = ScanFor(patCE, "xxxx????xx????xxxxxx????xxxxxxx????xxxxxxxxx", 20);
-    if (ivtCfg.hdr >= 1) MenuFlagFind();   // its one reader is the HDR encode's UI mask; not gated on hdr_ui, a live key that may be turned on later
+    MenuFlagFind();   // the HDR encode's UI mask and the status line in menus (status_badge.h, fork: no longer only at hdr >= 1)
 
     LogDetail("");
     LogDetail("scanning .text for grcViewport** (FusionFix's patterns):");
@@ -12487,3 +12502,4 @@ static void IvtWarnHdrCameOn()
 
 // ---- THE ON-SCREEN NOTICE (2026-10-11): everything of it but the names at the top of this file ----
 #include "notice.h"
+#include "status_badge.h"   // the status line in the game's menus (fork, 2026-12-04)

@@ -38,8 +38,17 @@ If an older version put DLSS-IV.asi and DLSS-IV.cfg in the game folder itself
 (not plugins\), delete them first, or two copies will load.
 
 -------------------------------------------------------------------------------
-SETTINGS (plugins\DLSS-IV.cfg)
+SETTINGS
 -------------------------------------------------------------------------------
+In the game: with FusionFix 5.1.3 or newer, DLSS-IV's settings are in FusionFix's
+own menu (Graphics, or its Plugins entry): upscaler, mode (DLAA, Quality ...),
+DLSS model (K is the default), sharpness and HDR. Mode, model and upscaler apply
+after a restart; sharpness and HDR brightness at once.
+While the game's menu is open, a small box at the bottom left shows that the mod
+is loaded and what runs, for example "DLSS-IV 1.2.0 - DLSS 310.9.16 - DLAA -
+model K / running".
+
+In the file plugins\DLSS-IV.cfg (any FusionFix version):
 quality=0   DLAA: native resolution, the best image (about a quarter of the
             frame rate when the GPU is the limit)
 quality=1   Quality (default): renders at 67 % and upscales; usually faster
@@ -101,7 +110,13 @@ Apache-2.0), собранный так, чтобы ставиться повер
 Если старая версия лежала прямо в папке игры (DLSS-IV.asi и DLSS-IV.cfg не в
 plugins), сначала удалите их, иначе загрузятся две копии.
 
-НАСТРОЙКИ (plugins\DLSS-IV.cfg)
+НАСТРОЙКИ
+С FusionFix 5.1.3 и новее настройки DLSS-IV есть прямо в меню FusionFix (Графика
+или пункт плагинов): апскейлер, режим (DLAA, Качество ...), модель DLSS (по
+умолчанию K), резкость и HDR. Режим, модель и апскейлер применяются после
+перезапуска, резкость и яркость HDR сразу. Пока открыто меню игры, внизу слева
+видно, что мод загружен и что работает.
+В файле plugins\DLSS-IV.cfg (любая версия FusionFix):
 quality=0 - DLAA, лучшая картинка в родном разрешении;
 quality=1 - Quality (по умолчанию), рендер 67 %, обычно быстрее игры без мода;
 sharpness=0.3 - если картинка мягкая; hdr=1 - вывод в HDR.

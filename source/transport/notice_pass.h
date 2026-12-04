@@ -104,10 +104,10 @@ static inline void NoticePlace(unsigned screenW, unsigned screenH, unsigned bw, 
 }
 
 // The draw, on the caller's IvtSetupPass state. `show`: 0 to 1.
-static inline HRESULT NoticeDraw(IDirect3DDevice9* dev, IDirect3DSurface9* target, IDirect3DTexture9* tex, IDirect3DPixelShader9* ps,
-                                 unsigned screenW, unsigned screenH, unsigned bw, unsigned bh, float show)
+// NoticeDrawAt: the same at a place the caller picks (the status line, status_badge.h, fork 2026-12-04).
+static inline HRESULT NoticeDrawAt(IDirect3DDevice9* dev, IDirect3DSurface9* target, IDirect3DTexture9* tex, IDirect3DPixelShader9* ps,
+                                   unsigned screenW, unsigned screenH, unsigned x0, unsigned y0, unsigned bw, unsigned bh, float show)
 {
-    unsigned x0, y0; NoticePlace(screenW, screenH, bw, &x0, &y0);
     // D3D9 puts pixel centres on whole numbers: the pixels x0 .. x0+bw-1 lie between these edges
     const float l = 2.0f * (float)x0 / (float)screenW - 1.0f, r = 2.0f * (float)(x0 + bw) / (float)screenW - 1.0f;
     const float t = 1.0f - 2.0f * (float)y0 / (float)screenH, b = 1.0f - 2.0f * (float)(y0 + bh) / (float)screenH;
@@ -131,4 +131,10 @@ static inline HRESULT NoticeDraw(IDirect3DDevice9* dev, IDirect3DSurface9* targe
     dev->SetRenderState(D3DRS_SRCBLEND, oSrc);   dev->SetRenderState(D3DRS_DESTBLEND, oDst);
     dev->SetRenderState(D3DRS_BLENDOP, oOp);
     return hr;
+}
+static inline HRESULT NoticeDraw(IDirect3DDevice9* dev, IDirect3DSurface9* target, IDirect3DTexture9* tex, IDirect3DPixelShader9* ps,
+                                 unsigned screenW, unsigned screenH, unsigned bw, unsigned bh, float show)
+{
+    unsigned x0, y0; NoticePlace(screenW, screenH, bw, &x0, &y0);
+    return NoticeDrawAt(dev, target, tex, ps, screenW, screenH, x0, y0, bw, bh, show);
 }
