@@ -1,6 +1,6 @@
 // The status line (DLSS-IV for FusionFix, 2026-12-04): while one of the game's menus is up (the pause menu, the front end, FusionFix's
 // settings), a small box at the bottom left says that DLSS-IV is loaded and what runs:
-//     DLSS-IV 1.2.0  ·  DLSS 310.9.16  ·  DLAA  ·  model K
+//     DLSS-IV 1.2.0  -  DLSS 310.9.16  -  DLAA  -  model K
 //     running        (or: waiting for the game's world / not running: why is in DLSS-IV-DID-NOT-START.txt)
 // and, when FusionFix's own anti-aliasing is on as well, a third line asking to set it Off. Drawn with the notice's own
 // picture and pass (notice.h, transport/notice_pass.h), only when no notice shows; the picture is made again only when the
@@ -64,9 +64,9 @@ static void StbCompose(wchar_t out[3][160])
     const wchar_t* backend = ivtInjections > 0 ? (fsr ? L"FSR" : xess ? L"XeSS" : L"DLSS")
                            : ivtCfg.backend == 1 ? L"FSR" : ivtCfg.backend == 2 ? L"XeSS" : L"DLSS";
     static const wchar_t* const modesEn[5] = { L"DLAA", L"Quality", L"Balanced", L"Performance", L"Ultra Performance" };
-    static const wchar_t* const modesRu[5] = { L"DLAA", L"Качество", L"Баланс",
-        L"Производительность",
-        L"Ультра-производительность" };
+    static const wchar_t* const modesRu[5] = { L"DLAA", L"\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e", L"\u0411\u0430\u043b\u0430\u043d\u0441",
+        L"\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c",
+        L"\u0423\u043b\u044c\u0442\u0440\u0430-\u043f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c" };
     const int q = ivtCfg.quality < 0 ? 0 : ivtCfg.quality > 4 ? 4 : ivtCfg.quality;
     wchar_t mode[64] = {};
     if (ivtCfg.custom > 0) _snwprintf_s(mode, _countof(mode), _TRUNCATE, L"%d%%", ivtCfg.custom);
@@ -77,30 +77,30 @@ static void StbCompose(wchar_t out[3][160])
     {
         const int p = ivtCfg.preset;
         const wchar_t letter = p == 10 ? L'J' : p == 11 ? L'K' : p == 12 ? L'L' : p == 13 ? L'M' : 0;
-        if (letter) _snwprintf_s(model, _countof(model), _TRUNCATE, stbRussian ? L"  ·  модель %c" : L"  ·  model %c", letter);
-        else wcscpy_s(model, stbRussian ? L"  ·  модель по драйверу" : L"  ·  model by driver");
+        if (letter) _snwprintf_s(model, _countof(model), _TRUNCATE, stbRussian ? L"  \u00b7  \u043c\u043e\u0434\u0435\u043b\u044c %c" : L"  \u00b7  model %c", letter);
+        else wcscpy_s(model, stbRussian ? L"  \u00b7  \u043c\u043e\u0434\u0435\u043b\u044c \u043f\u043e \u0434\u0440\u0430\u0439\u0432\u0435\u0440\u0443" : L"  \u00b7  model by driver");
     }
     wchar_t sharp[48] = {};
     if (ivtCfg.sharpness > 0.0f)
-        _snwprintf_s(sharp, _countof(sharp), _TRUNCATE, stbRussian ? L"  ·  резкость %.2f" : L"  ·  sharpness %.2f", (double)ivtCfg.sharpness);
+        _snwprintf_s(sharp, _countof(sharp), _TRUNCATE, stbRussian ? L"  \u00b7  \u0440\u0435\u0437\u043a\u043e\u0441\u0442\u044c %.2f" : L"  \u00b7  sharpness %.2f", (double)ivtCfg.sharpness);
     wchar_t ver[48] = {};
     if (!fsr && !xess && stbDlssVer[0]) _snwprintf_s(ver, _countof(ver), _TRUNCATE, L" %s", stbDlssVer);
-    _snwprintf_s(out[0], 160, _TRUNCATE, L"DLSS-IV " DLSSIV_VER_STR L"  ·  %s%s  ·  %s%s%s", backend, ver, mode, model, sharp);
+    _snwprintf_s(out[0], 160, _TRUNCATE, L"DLSS-IV " DLSSIV_VER_STR L"  \u00b7  %s%s  \u00b7  %s%s%s", backend, ver, mode, model, sharp);
 
     if (ivtFailed || dead)
-        wcscpy_s(out[1], 160, stbRussian ? L"не работает: причина в DLSS-IV-DID-NOT-START.txt рядом с GTAIV.exe"
+        wcscpy_s(out[1], 160, stbRussian ? L"\u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442: \u043f\u0440\u0438\u0447\u0438\u043d\u0430 \u0432 DLSS-IV-DID-NOT-START.txt \u0440\u044f\u0434\u043e\u043c \u0441 GTAIV.exe"
                                          : L"not running: the reason is in DLSS-IV-DID-NOT-START.txt next to GTAIV.exe");
     else if (ivtInjections > 0)
-        wcscpy_s(out[1], 160, stbRussian ? L"работает" : L"running");
+        wcscpy_s(out[1], 160, stbRussian ? L"\u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442" : L"running");
     else
-        wcscpy_s(out[1], 160, stbRussian ? L"включится, когда игра покажет город"
+        wcscpy_s(out[1], 160, stbRussian ? L"\u0432\u043a\u043b\u044e\u0447\u0438\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 \u0438\u0433\u0440\u0430 \u043f\u043e\u043a\u0430\u0436\u0435\u0442 \u0433\u043e\u0440\u043e\u0434"
                                          : L"starts when the game shows the city");
     out[2][0] = 0;
     if (stbFfAa >= 3 && stbFfAa <= 5)
-        wcscpy_s(out[2], 160, stbRussian ? L"FusionFix: своё сглаживание тоже включено, поставьте Antialiasing = Off"
+        wcscpy_s(out[2], 160, stbRussian ? L"FusionFix: \u0441\u0432\u043e\u0451 \u0441\u0433\u043b\u0430\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u0442\u043e\u0436\u0435 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e, \u043f\u043e\u0441\u0442\u0430\u0432\u044c\u0442\u0435 Antialiasing = Off"
                                          : L"FusionFix's own temporal anti-aliasing is on too: set its Antialiasing to Off");
     else if (stbFfAa == 1 || stbFfAa == 2)
-        wcscpy_s(out[2], 160, stbRussian ? L"Совет: в FusionFix поставьте Antialiasing = Off, сглаживает DLSS-IV"
+        wcscpy_s(out[2], 160, stbRussian ? L"\u0421\u043e\u0432\u0435\u0442: \u0432 FusionFix \u043f\u043e\u0441\u0442\u0430\u0432\u044c\u0442\u0435 Antialiasing = Off, \u0441\u0433\u043b\u0430\u0436\u0438\u0432\u0430\u0435\u0442 DLSS-IV"
                                          : L"Tip: set FusionFix's Antialiasing to Off, DLSS-IV does the anti-aliasing");
 }
 

@@ -411,6 +411,13 @@ if ($VerifyArm) {
 }
 
 Write-Host ("Building DLSS-IV.asi ({0}, x86)..." -f $(if ($Ship) { 'the armed release, 1.1''s shape' } elseif ($Release) { 'release' } else { 'development' })) -ForegroundColor Cyan
+# THE .ASI'S SOURCES ARE ASCII (2026-12-04): cl reads them in the machine's ANSI code page (no /utf-8 for this TU), so a
+# literal "·" or Cyrillic text in a string comes out as mojibake on screen. Text goes in as \uXXXX escapes; this stops a build
+# that has a byte above 0x7F in any of them (source\settings\ is the C++20 glue, compiled with /utf-8, and is left out).
+$nonAscii = Get-ChildItem (Join-Path $root 'source') -Recurse -Include *.h, *.cpp, *.hlsl, *.hlsli |
+    Where-Object { $_.FullName -notlike (Join-Path $root 'source\settings\*') } |
+    Where-Object { [IO.File]::ReadAllText($_.FullName, [Text.Encoding]::GetEncoding(28591)) -match '[\x80-\xFF]' }
+if ($nonAscii) { $nonAscii | ForEach-Object { Write-Host "  not ASCII: $($_.FullName)" -ForegroundColor Yellow }; throw 'a source of the .asi has non-ASCII text: write it as \uXXXX escapes' }
 $glueOut = & cmd.exe /c $glueCmd 2>&1
 $glueOut | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { throw "Build failed (source\settings\settings_glue.cpp)." }
