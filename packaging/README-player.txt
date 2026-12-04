@@ -34,8 +34,8 @@ INSTALL
        Antialiasing  = Off   (the mod does the anti-aliasing)
 3. Play. DLSS-IV.log appears next to GTAIV.exe and says what runs.
 
-If you used the old Nexus version: delete DLSS-IV.asi and DLSS-IV.cfg from the
-game folder itself (not plugins\) first, or two copies will load.
+If an older version put DLSS-IV.asi and DLSS-IV.cfg in the game folder itself
+(not plugins\), delete them first, or two copies will load.
 
 -------------------------------------------------------------------------------
 SETTINGS (plugins\DLSS-IV.cfg)
@@ -98,8 +98,8 @@ Apache-2.0), собранный так, чтобы ставиться повер
 2. В графическом меню FusionFix: Graphics API = Vulkan, Antialiasing = Off.
 3. Играйте. Рядом с GTAIV.exe появится DLSS-IV.log с отчётом.
 
-Если стояла старая версия с Nexus: сначала удалите DLSS-IV.asi и DLSS-IV.cfg
-из самой папки игры (не из plugins), иначе загрузятся две копии.
+Если старая версия лежала прямо в папке игры (DLSS-IV.asi и DLSS-IV.cfg не в
+plugins), сначала удалите их, иначе загрузятся две копии.
 
 НАСТРОЙКИ (plugins\DLSS-IV.cfg)
 quality=0 - DLAA, лучшая картинка в родном разрешении;

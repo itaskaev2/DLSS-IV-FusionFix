@@ -1,0 +1,78 @@
+name: Bug report
+description: The mod does not start, crashes, or the picture is wrong
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The log is what lets us fix it: after the game ran with the mod, `DLSS-IV.log` is next to `GTAIV.exe`.
+        If there is a `DLSS-IV-DID-NOT-START.txt` or `DLSS-IV-WARNINGS.txt` there too, please attach it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what you got. Screenshots help for picture problems.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DLSS-IV version
+      placeholder: "1.1.1"
+    validations:
+      required: true
+  - type: input
+    id: fusionfix
+    attributes:
+      label: FusionFix version
+      placeholder: "5.1.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: api
+    attributes:
+      label: FusionFix Graphics API
+      options:
+        - Vulkan
+        - DirectX 9
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: episode
+    attributes:
+      label: Episode
+      options:
+        - GTA IV
+        - The Lost and Damned
+        - The Ballad of Gay Tony
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and driver
+      placeholder: "RTX 4080 SUPER, 616.92"
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: DLSS-IV.cfg settings you changed
+      placeholder: "quality=0, sharpness=0.3"
+  - type: input
+    id: display
+    attributes:
+      label: Display
+      description: Resolution, refresh rate, G-Sync/FreeSync, HDR, fullscreen or borderless
+      placeholder: "3840x2160 60 Hz, fullscreen, no HDR"
+  - type: textarea
+    id: log
+    attributes:
+      label: DLSS-IV.log
+      description: Drag the file here, or paste its contents.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Anything besides FusionFix (ReShade, ENB, ZolikaPatch, other .asi files)

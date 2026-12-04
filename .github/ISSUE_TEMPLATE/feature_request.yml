@@ -1,0 +1,16 @@
+name: Idea or request
+description: Something the mod or the package could do better
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like
+      description: What it would change in the game, and why it matters to you.
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card
+      placeholder: "RTX 3070 / RX 7800 XT / Arc A770"

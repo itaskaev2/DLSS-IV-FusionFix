@@ -2,7 +2,20 @@ DLSS-IV
 Copyright 2026 Chunk
 
 DLSS-IV is a mod for Grand Theft Auto IV and Episodes from Liberty City.
-Downloads, questions and bug reports: https://www.nexusmods.com/games/gta4/mods/1430
+Original: https://github.com/ChunkLeChuck/DLSSIV (its Nexus Mods page,
+https://www.nexusmods.com/games/gta4/mods/1430, is no longer available).
+
+This copy is a fork: https://github.com/itaskaev2/DLSSIV
+Changes in the fork, Copyright 2026 itaskaev2, under the same licence:
+  - build fixes for a fresh clone (tools/fetch-ngx.ps1 pins the NVIDIA SDK
+    commit; build.ps1 verifies shader headers with fxc before stopping);
+  - packaging as a FusionFix add-on (package.ps1, packaging/,
+    tools/fetch-runtime.ps1) and a GitHub Actions build
+    (.github/workflows/build.yml);
+  - README.md and the version number (1.1.1).
+The mod's code (source/, host/, shader/, ffx-own/) is unchanged apart from
+  the version number in source/version.h.
+Releases and bug reports for the fork: https://github.com/itaskaev2/DLSSIV
 
 DLSS-IV is licensed under the Apache License, Version 2.0 (LICENSE). It
 contains or is built with the following third-party work, each under its own
@@ -77,3 +90,17 @@ GTAIV.EFLC.FusionShaders and GTAIV.EFLC.FusionFix
   decision of the game's stipple filter and reads the mark FusionFix's
   shaders write; both were written again for this project from those rules,
   with its own names. Credited to their authors.
+
+
+Vendor runtime files in the release package (unmodified, signed by their vendors)
+  DLSSIV/nvngx_dlss.dll: NVIDIA DLSS 310.9.16, from https://github.com/NVIDIA/DLSS,
+    under NVIDIA's DLSS SDK licence (licenses/LICENSE-NVIDIA-DLSS-SDK.txt).
+  DLSSIV/amd_fidelityfx_loader_dx12.dll, amd_fidelityfx_upscaler_dx12.dll,
+    amd_ags_x64.dll: AMD FSR SDK 2.4.0, from
+    https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK, under AMD's
+    licence (licenses/LICENSE-AMD-FidelityFX-SDK.txt, LICENSE-AMD-AGS.txt).
+  DLSSIV/libxess.dll: Intel XeSS SDK 3.0.2, from https://github.com/intel/xess,
+    under the Intel Simplified Software License (licenses/LICENSE-Intel-XeSS.txt).
+NVIDIA, DLSS, AMD, FidelityFX, FSR, Intel and XeSS are trademarks of their
+owners. This project is not affiliated with or endorsed by them, Rockstar
+Games, Take-Two Interactive or the FusionFix team.

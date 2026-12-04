@@ -1,14 +1,78 @@
-# DLSS-IV
+# DLSS-IV for FusionFix
+
+[![Latest release](https://img.shields.io/github/v/release/itaskaev2/DLSSIV?label=download&color=76b900)](https://github.com/itaskaev2/DLSSIV/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/itaskaev2/DLSSIV/total?color=76b900)](https://github.com/itaskaev2/DLSSIV/releases)
+[![Build](https://github.com/itaskaev2/DLSSIV/actions/workflows/build.yml/badge.svg)](https://github.com/itaskaev2/DLSSIV/actions/workflows/build.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![GTA IV 1.2.0.59](https://img.shields.io/badge/GTA%20IV-1.2.0.59-orange)
+![FusionFix 5.1+](https://img.shields.io/badge/FusionFix-5.1%2B-orange)
+![DLSS | DLAA | FSR | XeSS](https://img.shields.io/badge/DLSS%20%7C%20DLAA%20%7C%20FSR%20%7C%20XeSS-supported-76b900)
+
+**[Download the latest release](https://github.com/itaskaev2/DLSSIV/releases/latest)**
 
 DLSS-IV adds DLSS, DLAA, FSR and XeSS to Grand Theft Auto IV and Episodes from Liberty City. It reads real motion
-vectors out of the game's engine, and it also adds HDR output and frame generation.
+vectors out of the game's engine, so the game gets modern temporal anti-aliasing: no stair-stepping on wires, fences
+and foliage. It also adds HDR output.
 
-This repository is the source code. It has no releases. To play the mod, download it from the Nexus page, which is
-also the place for questions and bug reports:
+**This is a fork of [ChunkLeChuck/DLSSIV](https://github.com/ChunkLeChuck/DLSSIV)**, the original mod by Chunk
+(Apache-2.0). This fork packages the
+mod as an add-on to [FusionFix](https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix): one zip that unpacks over a
+FusionFix install and carries everything it needs. GitHub Actions builds it from this repository. The mod itself is
+the original 1.1 source. The changes are build fixes and packaging, listed in `NOTICE`.
 
-https://www.nexusmods.com/games/gta4/mods/1430
+## Download and install
 
-## How it is put together
+Get `DLSS-IV-<version>-FusionFix.zip` from [Releases](https://github.com/itaskaev2/DLSSIV/releases).
+
+1. You need GTA IV: The Complete Edition (1.2.0.59) with **FusionFix 5.1 or newer**.
+2. Unpack the zip into the folder that holds `GTAIV.exe`, merging its `plugins` folder with FusionFix's.
+3. In FusionFix's graphics menu set **Graphics API = Vulkan** and **Antialiasing = Off**.
+4. Play. `DLSS-IV.log` next to `GTAIV.exe` says what runs.
+
+DLSS and DLAA need an NVIDIA RTX card. Other cards get FSR (AMD) or XeSS (Intel) on their own. Settings live in
+`plugins\DLSS-IV.cfg`: `quality=0` is DLAA, and the default `quality=1` renders at 67 % and upscales. To remove the
+mod, run `DLSSIV\uninstall.cmd` with the game closed. `DLSS-IV-README.txt` in the zip has the details in English and
+Russian.
+
+This build has no frame generation: the original's frame generation library has to match a recorded hash byte
+for byte, and only its author's toolchain produces it.
+
+Bug reports for this package: [issues](https://github.com/itaskaev2/DLSSIV/issues).
+
+## What is in the package
+
+| Path in the zip | What |
+|---|---|
+| `plugins/DLSS-IV.asi`, `plugins/DLSS-IV.cfg` | the mod and its settings, beside FusionFix's own .asi |
+| `DLSSIV/dlssiv-helper.exe` | the 64-bit helper that runs the upscalers |
+| `DLSSIV/nvngx_dlss.dll` | NVIDIA DLSS 310.9.16, from [NVIDIA/DLSS](https://github.com/NVIDIA/DLSS) |
+| `DLSSIV/amd_fidelityfx_*.dll`, `amd_ags_x64.dll` | AMD FSR SDK 2.4.0 (FSR 4.1.2), from [FidelityFX-SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK) |
+| `DLSSIV/libxess.dll` | Intel XeSS 3.0.2, from [intel/xess](https://github.com/intel/xess) |
+| `DLSSIV/licenses/` | this project's licence and NOTICE, and every vendor licence |
+
+The vendor files are the vendors' own signed files, unmodified. `tools/fetch-runtime.ps1` and
+`tools/fetch-xess.ps1` check each one's hash and signature. The package carries no DXVK and changes no FusionFix
+file: FusionFix with Graphics API = Vulkan already brings DXVK 3.1.1, the version the mod is built against.
+
+## Build the package yourself
+
+```
+.\tools\fetch-ngx.ps1
+.\tools\fetch-xess.ps1 -Runtime
+.\tools\fetch-runtime.ps1
+.\build.ps1 -Release
+.\build-host.ps1 -Release
+.\package.ps1
+```
+
+`dist\` then holds the zip and `SHA256SUMS.txt`. You need the build tools listed below. `.github/workflows/build.yml`
+runs the same steps for every release.
+
+## Original documentation
+
+The sections below are the original author's.
+
+### How it is put together
 
 - `DLSS-IV.asi` (32-bit, `source/`) runs inside the game. It reads the engine's matrices and depth, draws the motion
   vectors, and hands the frame to the helper through DXVK's Vulkan interop.
@@ -17,10 +81,10 @@ https://www.nexusmods.com/games/gta4/mods/1430
 - `dlssiv-fg.dll` (64-bit, `ffx-own/`) is the frame generation library. It is built from AMD's FidelityFX SDK source in
   `external/ffx`, with this project's own changes.
 
-The game needs FusionFix with its Graphics API option set to Vulkan, and DXVK. The mod's download from Nexus has
-everything else a player needs.
+The game needs FusionFix with its Graphics API option set to Vulkan, and DXVK. The release zip on this repository's
+[Releases](https://github.com/itaskaev2/DLSSIV/releases) page has everything else a player needs.
 
-## What you need to build
+### What you need to build
 
 - Windows 10 or 11.
 - Visual Studio 2022, or its Build Tools, with the C++ x86 and x64 tools and a Windows SDK. The build scripts find it
@@ -31,7 +95,7 @@ everything else a player needs.
 - git, optionally. The build id in the log and the date in the binaries' headers come from the current commit. Without
   git the id is `unknown-source`.
 
-## Get the NVIDIA and Intel files
+### Get the NVIDIA and Intel files
 
 The NVIDIA DLSS SDK and Intel XeSS licences do not allow their files in this repository, so two scripts fetch them:
 
@@ -46,7 +110,7 @@ https://github.com/intel/xess and takes the headers and the licence out of it. B
 recorded hash and refuse anything else. If you already have the files, pass `-FromLocal` with a folder (for XeSS, the
 zip itself works too) and nothing is downloaded. Git ignores everything the two scripts write.
 
-## Build
+### Build
 
 In PowerShell, from the repository's root folder:
 
@@ -76,14 +140,15 @@ The compiled shader headers next to each `.hlsl` in `source/shaders` are committ
 `.\tools\compile-shaders.ps1` (it uses `fxc` from the Windows SDK). `build.ps1` stops when a shader is newer than its
 header.
 
-## Try a build in the game
+### Try a build in the game
 
-Install the mod from Nexus first. Then copy your `DLSS-IV.asi` over the one in the game folder, and your
+Install the release zip from [Releases](https://github.com/itaskaev2/DLSSIV/releases) first. Then copy your
+`DLSS-IV.asi` over `plugins\DLSS-IV.asi` (`-Deploy` below writes to the game folder itself instead, so keep one copy), and your
 `dlssiv-helper.exe` over the one in its `DLSSIV` folder. `build.ps1 -Deploy <folder>` and
 `build-host.ps1 -Deploy <folder>` do the copy, with the environment variable `GTAIV_ROOT` set to the folder that holds
 your game folder.
 
-## Checks and tests
+### Checks and tests
 
 `tools/` holds the checks and test harnesses for changes. Each one explains itself at the top of its file. Some to
 start with:
@@ -100,7 +165,7 @@ Some harnesses need the graphics card. Harnesses that stage AMD's FidelityFX DLL
 from `external/ffx` and `external/xess`: put AMD's files from the FidelityFX SDK 2.3.0 release there yourself, and run
 `.\tools\fetch-xess.ps1 -Runtime` for Intel's.
 
-## Licence
+### Licence
 
 DLSS-IV is licensed under the Apache License 2.0: see `LICENSE`. `NOTICE` lists the third-party work in this repository
 and its licences. AMD's FidelityFX SDK code, the Khronos Vulkan headers, the DLSS5-Feeder files and DXVK's interface
