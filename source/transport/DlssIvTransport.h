@@ -1231,6 +1231,10 @@ static void IvtReportClamps(const IvtCfg& asked, const IvtCfg& used, const char*
 }
 #undef IVT_CLAMP_SAY
 
+// With the ASI Settings menu and the in-game panel (1.3.0), a change of a restart key is the player's own, already marked
+// "after restart" where it was made: it goes to the log only, not to the warnings file and the on-screen notice.
+static bool ivtQuietRestartEdits = false;
+
 static void IvtCfgLiveTick()
 {
     if (!ivtCfg.cfg_live || !ivtCfgPath[0]) return;
@@ -1262,7 +1266,7 @@ static void IvtCfgLiveTick()
 #undef IVT_APPLY
 // A live edit that did not take is said where log=0 can see it. Edit-driven, so the warnings file cannot grow per frame.
 #define IVT_LATER(k) if (n.k != ivtCfg.k) { LogRecord("  cfg live: %s %d -> %d needs a relaunch; not applied", #k, ivtCfg.k, n.k); \
-    IvtWarn("DLSS-IV.cfg was edited while the game runs: %s %d -> %d needs a relaunch and is not applied this session", #k, ivtCfg.k, n.k); later++; }
+    if (!ivtQuietRestartEdits) IvtWarn("DLSS-IV.cfg was edited while the game runs: %s %d -> %d needs a relaunch and is not applied this session", #k, ivtCfg.k, n.k); later++; }
     IVT_STATIC_INT_KEYS(IVT_LATER)
 #undef IVT_LATER
         // Sharpness is live within the session that built the pass: the strength is one pixel-shader constant. Whether the RCAS

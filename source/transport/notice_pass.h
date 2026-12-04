@@ -10,8 +10,10 @@ static inline unsigned NoticeFontPx(unsigned screenH) { const unsigned px = (scr
 static inline unsigned NoticeTop(unsigned screenH)    { return (screenH * 30 + 500) / 1000; }   // the box's top edge: 3 percent down
 
 // Makes the picture for a screen of screenW by screenH. False: Windows gave no bitmap or no font (nothing is allocated).
-static bool NoticeRaster(const wchar_t* line1, const wchar_t* line2, unsigned screenW, unsigned screenH, NoticeBitmap* out)
+static bool NoticeRaster(const wchar_t* line1, const wchar_t* line2, unsigned screenW, unsigned screenH, NoticeBitmap* out,
+                         bool leftAlign = false)   // left: the in-game panel (status_badge.h, 1.3.0)
 {
+    const UINT align = leftAlign ? DT_LEFT : DT_CENTER;
     out->w = out->h = 0; out->bgra = nullptr;
     if (!line1 || !line1[0] || screenW < 320 || screenH < 200) return false;
     const int px1 = (int)NoticeFontPx(screenH), px2 = (px1 * 8 + 5) / 10;
@@ -27,8 +29,8 @@ static bool NoticeRaster(const wchar_t* line1, const wchar_t* line2, unsigned sc
     if (ok)
     {
         HGDIOBJ old = SelectObject(dc, f1);
-        ok = DrawTextW(dc, line1, -1, &r1, DT_CALCRECT | DT_WORDBREAK | DT_CENTER | DT_NOPREFIX) != 0;
-        if (ok && two) { SelectObject(dc, f2); ok = DrawTextW(dc, line2, -1, &r2, DT_CALCRECT | DT_WORDBREAK | DT_CENTER | DT_NOPREFIX) != 0; }
+        ok = DrawTextW(dc, line1, -1, &r1, DT_CALCRECT | DT_WORDBREAK | align | DT_NOPREFIX) != 0;
+        if (ok && two) { SelectObject(dc, f2); ok = DrawTextW(dc, line2, -1, &r2, DT_CALCRECT | DT_WORDBREAK | align | DT_NOPREFIX) != 0; }
         SelectObject(dc, old);
     }
     const int textW = ok ? (r1.right > r2.right || !two ? r1.right : r2.right) : 0;
@@ -51,8 +53,8 @@ static bool NoticeRaster(const wchar_t* line1, const wchar_t* line2, unsigned sc
         HGDIOBJ oldBm = SelectObject(dc, bm), oldF = SelectObject(dc, f1);
         SetBkMode(dc, TRANSPARENT); SetTextColor(dc, RGB(255, 255, 255));
         RECT a = { pad, pad, w - pad, pad + h1 };
-        DrawTextW(dc, line1, -1, &a, DT_WORDBREAK | DT_CENTER | DT_NOPREFIX);
-        if (two) { SelectObject(dc, f2); RECT b = { pad, pad + h1 + gap, w - pad, pad + h1 + gap + h2 }; DrawTextW(dc, line2, -1, &b, DT_WORDBREAK | DT_CENTER | DT_NOPREFIX); }
+        DrawTextW(dc, line1, -1, &a, DT_WORDBREAK | align | DT_NOPREFIX);
+        if (two) { SelectObject(dc, f2); RECT b = { pad, pad + h1 + gap, w - pad, pad + h1 + gap + h2 }; DrawTextW(dc, line2, -1, &b, DT_WORDBREAK | align | DT_NOPREFIX); }
         GdiFlush();
         // white text on black: a pixel's green is the text's coverage there. The second line is a lighter grey.
         const unsigned char* src = (const unsigned char*)bits;

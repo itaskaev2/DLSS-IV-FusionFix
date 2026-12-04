@@ -10307,6 +10307,7 @@ static DWORD WINAPI InitThread(LPVOID)
         // Order matters: the cfg carries the log level, which decides whether a log file is created, so the cfg is read first and
     // IvtReadCfg stays silent until IvtLogCfgSource can speak.
     dlssivSettingsLoaded = DlssivSettingsLoad(selfModule) != 0;   // before the read: it writes the file when it is missing
+    ivtQuietRestartEdits = dlssivSettingsLoaded;                   // restart keys changed in a menu or the panel: log only
     IvtReadCfg();   // early: quality decides sizes before the game makes a target
     IvtDetectWine(); // Wine or Windows, and the sync mode from it and the cfg
     LogInit(ivtCfg.log);

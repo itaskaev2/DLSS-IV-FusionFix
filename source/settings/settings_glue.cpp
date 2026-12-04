@@ -68,3 +68,20 @@ extern "C" int DlssivFusionFixAntialiasing()
     if (api->Get("MISC.Antialiasing", v, sizeof(v)) < 0) return -1;
     return atoi(v);
 }
+
+// The in-game panel (status_badge.h, 1.3.0): a setting's value as the settings file has it (the player's choice, which
+// may still wait for a restart), and a change written the way a menu host writes one. 1 when it worked.
+extern "C" int DlssivSettingsGet(const char* id, char* out, unsigned cap)
+{
+    if (!out || !cap) return 0;
+    out[0] = 0;
+    if (!loaded || !id) return 0;
+    try { CopyOut(settings.Wanted(id), out, cap); } catch (...) { return 0; }
+    return out[0] != 0;
+}
+
+extern "C" int DlssivSettingsSet(const char* id, const char* value)
+{
+    if (!loaded || !id || !value) return 0;
+    try { return settings.Set(id, value, true) >= 0 ? 1 : 0; } catch (...) { return 0; }
+}
