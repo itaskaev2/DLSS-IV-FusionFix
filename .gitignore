@@ -26,3 +26,8 @@ external/xess/*.download
 # Runtime files a developer places by hand (AMD's FidelityFX DLLs, DXVK, the DLSS runtime): never committed
 external/ffx/*.dll
 external/dxvk/**/*.dll
+
+# Packaging output and vendor runtime files (tools/fetch-runtime.ps1, tools/fetch-xess.ps1 -Runtime)
+dist/
+external/ngx/runtime/
+external/ffx/*.download
