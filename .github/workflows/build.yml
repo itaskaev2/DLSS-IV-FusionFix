@@ -1,0 +1,57 @@
+# Builds the FusionFix package from source on every push and pull request. A tag v* also makes a draft release with
+# the zip and its SHA256SUMS.txt, to be tested in the game and then published.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SDK headers and vendor runtimes (all hash-pinned)
+        shell: powershell
+        run: |
+          .\tools\fetch-ngx.ps1;           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\tools\fetch-xess.ps1 -Runtime; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\tools\fetch-runtime.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Build the release pair (DLSS-IV.asi x86, dlssiv-helper.exe x64)
+        shell: powershell
+        run: |
+          .\build.ps1 -Release;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\build-host.ps1 -Release; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Package for FusionFix
+        shell: powershell
+        run: |
+          .\package.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content dist\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DLSS-IV-FusionFix
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Draft release for the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem dist\*.zip | Select-Object -First 1
+          $notes = "packaging\RELEASE-NOTES.md"
+          gh release create $env:GITHUB_REF_NAME $zip.FullName dist\SHA256SUMS.txt --draft --title "DLSS-IV $($env:GITHUB_REF_NAME.TrimStart('v')) for FusionFix" --notes-file $notes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
