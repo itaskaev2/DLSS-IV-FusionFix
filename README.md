@@ -19,8 +19,8 @@ anti-aliasing works like in a modern game: no stair-stepping on wires, fences, g
 
 - **DLSS and DLAA** on NVIDIA RTX cards, with NVIDIA's DLSS 310.9.16 runtime and model K by default; **FSR 4 / 3.1** on AMD and **XeSS** on Intel, picked automatically.
 - **Made for FusionFix:** drops into `plugins\` next to FusionFix's own `.asi`, uses FusionFix's Vulkan (DXVK) and changes no FusionFix file.
-- **Settings in FusionFix's menu:** upscaler, mode, DLSS model, sharpness and HDR, in English and Russian, through FusionFix's plugin settings (ASI Settings). The same settings are in `plugins\DLSS-IV.cfg`.
-- **Status line in the game's menus:** shows that the mod is loaded and what runs, for example `DLSS-IV 1.2.0 · DLSS 310.9.16 · DLAA · model K · running`.
+- **In-game settings panel:** open the pause menu and change DLSS-IV right there with **F5** (upscaler), **F6** (mode), **F7** (DLSS model) and **F8/F9** (sharpness). The panel also shows what runs: `DLSS-IV 1.3.0 · DLSS 310.9.16 · running`. English and Russian.
+- **Ready for FusionFix's plugin menu:** the same settings are described in FusionFix's ASI Settings format, so FusionFix builds with a plugin menu show them too. Everything is also in `plugins\DLSS-IV.cfg`.
 - **Live changes:** sharpness and the HDR brightness settings change while you play.
 - **HDR output** and a faster render thread from the original mod.
 - **One zip with everything:** NVIDIA, AMD and Intel runtimes included. Each file is checked by hash and signature, and GitHub Actions builds the zip from this repository.
@@ -39,7 +39,8 @@ Crops of the same 4K frame, shown at 2x:
 3. In FusionFix's graphics menu set **Graphics API = Vulkan** and **Antialiasing = Off**.
 4. Play.
 
-`quality = 0` in `plugins\DLSS-IV.cfg` is DLAA; the default `quality = 1` is DLSS Quality. To remove the mod, run
+Change the settings in the pause menu with F5-F9, or in `plugins\DLSS-IV.cfg` (`quality = 0` is DLAA; the default
+`quality = 1` is DLSS Quality). To remove the mod, run
 `DLSSIV\uninstall.cmd` with the game closed. If the mod can't start, `DLSS-IV-DID-NOT-START.txt` next to `GTAIV.exe`
 says why.
 

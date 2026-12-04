@@ -40,13 +40,17 @@ If an older version put DLSS-IV.asi and DLSS-IV.cfg in the game folder itself
 -------------------------------------------------------------------------------
 SETTINGS
 -------------------------------------------------------------------------------
-In the game: with FusionFix 5.1.3 or newer, DLSS-IV's settings are in FusionFix's
-own menu (Graphics, or its Plugins entry): upscaler, mode (DLAA, Quality ...),
-DLSS model (K is the default), sharpness and HDR. Mode, model and upscaler apply
-after a restart; sharpness and HDR brightness at once.
-While the game's menu is open, a small box at the bottom left shows that the mod
-is loaded and what runs, for example "DLSS-IV 1.2.0 - DLSS 310.9.16 - DLAA -
-model K / running".
+In the game: open the pause menu. A panel at the bottom left shows what runs
+and DLSS-IV's settings, with the keys that change them:
+    F5       upscaler (Automatic, DLSS, FSR, XeSS)
+    F6       mode (DLAA, Quality, Balanced, Performance, Ultra Performance)
+    F7       DLSS model (K is recommended, M, L, J, driver decides)
+    F8 / F9  sharpness down / up
+Sharpness applies at once. Upscaler, mode and model apply after a restart of the
+game; until then the panel shows the new value with a star. The keys work only
+while the game's menu is open.
+FusionFix builds with a plugin menu (5.1.3 and later) also show these settings in
+FusionFix's own menu.
 
 In the file plugins\DLSS-IV.cfg (any FusionFix version):
 quality=0   DLAA: native resolution, the best image (about a quarter of the
@@ -111,11 +115,16 @@ Apache-2.0), собрано так, чтобы ставиться поверх F
 plugins), сначала удалите их, иначе загрузятся две копии.
 
 НАСТРОЙКИ
-С FusionFix 5.1.3 и новее настройки DLSS-IV есть прямо в меню FusionFix (Графика
-или пункт плагинов): апскейлер, режим (DLAA, Качество ...), модель DLSS (по
-умолчанию K), резкость и HDR. Режим, модель и апскейлер применяются после
-перезапуска, резкость и яркость HDR сразу. Пока открыто меню игры, внизу слева
-видно, что мод загружен и что работает.
+В игре: откройте меню паузы. Внизу слева панель показывает, что работает, и
+настройки DLSS-IV с клавишами:
+    F5       апскейлер (Авто, DLSS, FSR, XeSS)
+    F6       режим (DLAA, Качество, Баланс, Производительность, Ультра)
+    F7       модель DLSS (K рекомендуется, M, L, J, на выбор драйвера)
+    F8 / F9  резкость меньше / больше
+Резкость меняется сразу. Апскейлер, режим и модель применяются после перезапуска
+игры, до этого панель показывает новое значение со звёздочкой. Клавиши работают
+только при открытом меню игры. FusionFix с меню плагинов (5.1.3 и новее) покажет
+эти настройки и в своём меню.
 В файле plugins\DLSS-IV.cfg (любая версия FusionFix):
 quality=0 - DLAA, лучшая картинка в родном разрешении;
 quality=1 - Quality (по умолчанию), рендер 67 %, обычно быстрее игры без мода;
