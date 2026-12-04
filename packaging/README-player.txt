@@ -5,9 +5,9 @@ DLSS, DLAA, FSR and XeSS for Grand Theft Auto IV: The Complete Edition, as an ad
 The mod reads the game's real motion vectors, so the image is anti-aliased like in a modern game:
 no stair-stepping on wires, fences and foliage.
 
-This is a fork of DLSS-IV by ChunkLeChuck (https://github.com/ChunkLeChuck/DLSSIV, Apache-2.0),
+Built on DLSS-IV by ChunkLeChuck (https://github.com/ChunkLeChuck/DLSSIV, Apache-2.0),
 packaged so that it installs over FusionFix and has everything it needs.
-Fork, releases and bug reports: https://github.com/itaskaev2/DLSSIV
+Releases and bug reports: https://github.com/itaskaev2/DLSS-IV-FusionFix
 
 -------------------------------------------------------------------------------
 REQUIREMENTS
@@ -78,7 +78,7 @@ DLSS-IV.asi is in the game folder.
 -------------------------------------------------------------------------------
 LICENCES
 -------------------------------------------------------------------------------
-DLSS-IV: Apache License 2.0, (c) 2026 Chunk; fork changes (c) 2026 itaskaev2.
+DLSS-IV: Apache License 2.0, (c) 2026 Chunk; DLSS-IV for FusionFix changes (c) 2026 itaskaev2.
 NVIDIA DLSS, AMD FidelityFX FSR, Intel XeSS: the vendors' own files, unmodified,
 under their licences in DLSSIV\licenses\. NVIDIA, DLSS, AMD, FSR, Intel and XeSS
 are trademarks of their owners. Not affiliated with Rockstar Games, Take-Two,
@@ -92,8 +92,8 @@ DLSS, DLAA, FSR и XeSS для GTA IV: The Complete Edition, дополнени�
 Мод берёт настоящие векторы движения из движка, поэтому сглаживание как в
 современных играх: без лесенок на проводах, заборах и листве.
 
-Это форк DLSS-IV от ChunkLeChuck (https://github.com/ChunkLeChuck/DLSSIV,
-Apache-2.0), собранный так, чтобы ставиться поверх FusionFix со всем нужным.
+Сделано на основе DLSS-IV от ChunkLeChuck (https://github.com/ChunkLeChuck/DLSSIV,
+Apache-2.0), собрано так, чтобы ставиться поверх FusionFix со всем нужным.
 
 ТРЕБОВАНИЯ
 - GTA IV: The Complete Edition (1.2.0.59).

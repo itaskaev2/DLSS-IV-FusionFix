@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Download the latest release
-    url: https://github.com/itaskaev2/DLSSIV/releases/latest
+    url: https://github.com/itaskaev2/DLSS-IV-FusionFix/releases/latest
     about: The FusionFix package with everything it needs.
   - name: FusionFix
     url: https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix

@@ -5,8 +5,8 @@ DLSS-IV is a mod for Grand Theft Auto IV and Episodes from Liberty City.
 Original: https://github.com/ChunkLeChuck/DLSSIV (its Nexus Mods page,
 https://www.nexusmods.com/games/gta4/mods/1430, is no longer available).
 
-This copy is a fork: https://github.com/itaskaev2/DLSSIV
-Changes in the fork, Copyright 2026 itaskaev2, under the same licence:
+This project (DLSS-IV for FusionFix) is built on that source: https://github.com/itaskaev2/DLSS-IV-FusionFix
+Changes, Copyright 2026 itaskaev2, under the same licence:
   - build fixes for a fresh clone (tools/fetch-ngx.ps1 pins the NVIDIA SDK
     commit; build.ps1 verifies shader headers with fxc before stopping);
   - packaging as a FusionFix add-on (package.ps1, packaging/,
@@ -18,7 +18,7 @@ Changes in the fork, Copyright 2026 itaskaev2, under the same licence:
     format, and the status line in the game's menus (source/status_badge.h).
 The mod's code (source/, host/, shader/, ffx-own/) is the original's, plus
   the 1.2.0 additions above and the version number in source/version.h.
-Releases and bug reports for the fork: https://github.com/itaskaev2/DLSSIV
+Releases and bug reports: https://github.com/itaskaev2/DLSS-IV-FusionFix
 
 DLSS-IV is licensed under the Apache License, Version 2.0 (LICENSE). It
 contains or is built with the following third-party work, each under its own

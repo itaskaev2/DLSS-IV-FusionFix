@@ -8657,10 +8657,72 @@ static bool WriteSlot(void** vtbl, int slot, void* fn);   // defined with the in
 typedef HRESULT(__stdcall* SwapPresent_t)(IDirect3DSwapChain9*, const RECT*, const RECT*, HWND, const RGNDATA*, DWORD);
 static SwapPresent_t     origSwapPresent = nullptr;
 
+// AN OVERLAY THAT RE-HOOKS (fork, 2026-12-04). Steam's overlay checks its own hook of this slot now and then and puts itself
+// back when someone took the slot, keeping what it found there (this hook) as its original. This hook's original is then
+// Steam's, and the two call each other until the stack runs out: a crash nine seconds into the game, seen with FusionFix's
+// 5.1.3 builds, which hook the same slot and change the order the three hooks go in. So a call that comes back into this hook
+// while it is still running on the same thread goes straight to the swapchain's own Present, read from its module's file on
+// disk (the vtable's value before anyone hooked it, rebased), and the loop ends after one round.
+static SwapPresent_t     swapPresentPristine = nullptr;
+static thread_local int  swapPresentDepth = 0;
+static volatile LONG     swapPresentLoops = 0;
+
+// The value a vtable slot had in its module's file: the module's own code for it, whoever hooked the slot since. nullptr when
+// the vtable is not in a module's image or the file can't be read; the result is checked to lie in that module.
+static void* PristineVtableSlot(void** vt, int slot)
+{
+    HMODULE m = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&vt[slot], &m) || !m)
+        return nullptr;
+    const BYTE* base = (const BYTE*)m;
+    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(base + ((const IMAGE_DOS_HEADER*)base)->e_lfanew);
+    const DWORD imageSize = nt->OptionalHeader.SizeOfImage;
+    const DWORD rva = (DWORD)((const BYTE*)&vt[slot] - base);
+    wchar_t path[MAX_PATH] = {};
+    if (!GetModuleFileNameW(m, path, MAX_PATH)) return nullptr;
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return nullptr;
+    void* code = nullptr;
+    IMAGE_DOS_HEADER dos = {}; IMAGE_NT_HEADERS32 fnt = {}; DWORD got = 0;
+    if (ReadFile(f, &dos, sizeof(dos), &got, nullptr) && got == sizeof(dos) && dos.e_magic == IMAGE_DOS_SIGNATURE &&
+        SetFilePointer(f, dos.e_lfanew, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
+        ReadFile(f, &fnt, sizeof(fnt), &got, nullptr) && got == sizeof(fnt) && fnt.Signature == IMAGE_NT_SIGNATURE)
+    {
+        const DWORD secAt = dos.e_lfanew + (DWORD)offsetof(IMAGE_NT_HEADERS32, OptionalHeader) + fnt.FileHeader.SizeOfOptionalHeader;
+        for (WORD i = 0; i < fnt.FileHeader.NumberOfSections && !code; i++)
+        {
+            IMAGE_SECTION_HEADER sh = {};
+            if (SetFilePointer(f, secAt + i * (DWORD)sizeof(sh), nullptr, FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
+                !ReadFile(f, &sh, sizeof(sh), &got, nullptr) || got != sizeof(sh)) break;
+            if (rva < sh.VirtualAddress || rva + sizeof(DWORD) > sh.VirtualAddress + sh.SizeOfRawData) continue;
+            DWORD value = 0;
+            if (SetFilePointer(f, sh.PointerToRawData + (rva - sh.VirtualAddress), nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
+                ReadFile(f, &value, sizeof(value), &got, nullptr) && got == sizeof(value) && value >= fnt.OptionalHeader.ImageBase)
+            {
+                const DWORD funcRva = value - fnt.OptionalHeader.ImageBase;
+                if (funcRva < imageSize) code = (void*)(base + funcRva);
+            }
+            break;
+        }
+    }
+    CloseHandle(f);
+    return code;
+}
+
+struct SwapPresentDepthGuard { SwapPresentDepthGuard() { swapPresentDepth++; } ~SwapPresentDepthGuard() { swapPresentDepth--; } };
+
 static HRESULT __stdcall hkSwapPresent(IDirect3DSwapChain9* sc, const RECT* src, const RECT* dst, HWND wnd,
                                        const RGNDATA* dirty, DWORD flags)
 {
     DT_NOT_ON_WORKER(origSwapPresent(sc, src, dst, wnd, dirty, flags));
+    if (swapPresentDepth > 0 && swapPresentPristine)            // back in here from below: an overlay's hook called this one again
+    {
+        if (InterlockedIncrement(&swapPresentLoops) == 1)
+            LogRecord("  hook: swapchain Present came back into the mod from a hook below it (an overlay that re-hooks, such as"
+                      " Steam's): the inner call goes straight to the swapchain's own Present, so the two hooks no longer loop");
+        return swapPresentPristine(sc, src, dst, wnd, dirty, flags);
+    }
+    SwapPresentDepthGuard depthGuard;
 
         // The !origSwapPresent arm stays: the hook can in principle be reached before the original is saved.
     const bool latHere = latOn && !dtArmed;                        // latched once, so the stamp, the block pair and the marker agree on the path
@@ -8737,6 +8799,9 @@ static void HdrArmSwapchainPresent(IDirect3DDevice9* dev)
     if (svt[3] != (void*)&hkSwapPresent)             // slot 3: IDirect3DSwapChain9::Present
     {
         origSwapPresent = (SwapPresent_t)IvtGateWrap(svt[3]);   // the gate before DXVK's Present where no device thread holds it (transport/present_gate.h); under the layer this is svt[3] itself
+        swapPresentPristine = (SwapPresent_t)PristineVtableSlot(svt, 3);   // the loop breaker's target (above hkSwapPresent)
+        LogRecord("  hook: swapchain Present: the slot held %s code; its own code %s", svt[3] == (void*)swapPresentPristine ? "the swapchain's own" : "another module's",
+                  swapPresentPristine ? "was read from its module's file" : "could NOT be read: a re-hooking overlay could still loop");
         if (WriteSlot(svt, 3, (void*)&hkSwapPresent)) { hdrSwapHookedVt = svt; LogHealth("  hdr: swapchain Present hooked (slot 3)"); }
         else LogRecord("  hdr: swapchain Present hook FAILED");
     }

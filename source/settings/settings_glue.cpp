@@ -1,4 +1,4 @@
-// The ASI Settings side of DLSS-IV (fork, 2026-12-04): the description in the module's resources, the AsiSettings_GetApi
+// The ASI Settings side of DLSS-IV (DLSS-IV for FusionFix, 2026-12-04): the description in the module's resources, the AsiSettings_GetApi
 // export that menu hosts such as FusionFix call, and the settings file in the format every ASI Settings program writes.
 // Compiled on its own with /std:c++20 (asi_settings.hpp needs it); DLSS-IV.cpp stays C++17 and calls the plain C functions
 // below. The mod keeps reading the same file with its own parser (DlssIvTransport.h), which skips the [SECTION] lines and

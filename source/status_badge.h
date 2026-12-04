@@ -1,4 +1,4 @@
-// The status line (fork, 2026-12-04): while one of the game's menus is up (the pause menu, the front end, FusionFix's
+// The status line (DLSS-IV for FusionFix, 2026-12-04): while one of the game's menus is up (the pause menu, the front end, FusionFix's
 // settings), a small box at the bottom left says that DLSS-IV is loaded and what runs:
 //     DLSS-IV 1.2.0  ·  DLSS 310.9.16  ·  DLAA  ·  model K
 //     running        (or: waiting for the game's world / not running: why is in DLSS-IV-DID-NOT-START.txt)
